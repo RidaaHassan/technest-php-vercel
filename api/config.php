@@ -1,9 +1,43 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+$databaseUrl = getenv('DATABASE_URL');
+
+// Secret key used to sign the login cookie (stays stateless on Vercel)
+define('AUTH_SECRET', hash('sha256', ($databaseUrl ?: 'technest-local-secret') . '-auth-key'));
+
+function is_admin_logged_in(): bool {
+    if (empty($_COOKIE['technest_admin'])) {
+        return false;
+    }
+    $parts = explode('|', $_COOKIE['technest_admin']);
+    if (count($parts) !== 2) {
+        return false;
+    }
+    [$username, $signature] = $parts;
+    $expected = hash_hmac('sha256', $username, AUTH_SECRET);
+    return hash_equals($expected, $signature);
 }
 
-$databaseUrl = getenv('DATABASE_URL');
+function set_admin_cookie(string $username): void {
+    $signature = hash_hmac('sha256', $username, AUTH_SECRET);
+    $value = $username . '|' . $signature;
+    setcookie('technest_admin', $value, [
+        'expires' => time() + 86400,
+        'path' => '/',
+        'secure' => true,
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ]);
+}
+
+function clear_admin_cookie(): void {
+    setcookie('technest_admin', '', [
+        'expires' => time() - 3600,
+        'path' => '/',
+        'secure' => true,
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ]);
+}
 
 try {
     if ($databaseUrl) {
