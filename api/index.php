@@ -22,7 +22,7 @@ $products = $stmt->fetchAll();
     <div class="container">
         <a class="navbar-brand fw-bold fs-4 text-dark" href="/">TECHNEST</a>
         <div class="ms-auto d-flex align-items-center gap-2">
-            <?php if (!empty($_SESSION['admin_logged_in'])): ?>
+            <?php if (is_admin_logged_in()): ?>
                 <a href="/dashboard" class="btn btn-outline-dark btn-sm rounded-0 px-3">Dashboard</a>
                 <a href="/logout" class="btn btn-dark btn-sm rounded-0 px-3">Logout</a>
             <?php else: ?>
