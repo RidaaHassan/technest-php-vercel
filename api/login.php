@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/config.php';
 
-if (!empty($_SESSION['admin_logged_in'])) {
+if (is_admin_logged_in()) {
     header('Location: /dashboard');
     exit;
 }
